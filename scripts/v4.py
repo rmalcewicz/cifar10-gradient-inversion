@@ -5,7 +5,7 @@ import os
 
 # --- Configuration ---
 # NOTE: Update this path to your actual file location if running locally.
-FILE_PATH = '/zfsauton2/home/rmalcewi/summer2025/cifar10-gradient-inversion/saved_experiments_pres/combined_results.csv'
+FILE_PATH = 'saved_experiments_pres/combined_results.csv'
 
 # Column names based on the data provided
 RECON_SUCCESS = 'recon_majority_success'

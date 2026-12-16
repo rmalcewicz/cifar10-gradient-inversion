@@ -6,7 +6,7 @@ import numpy as np
 
 # --- Configuration Constants ---
 
-FILE_PATH = '/zfsauton2/home/rmalcewi/summer2025/cifar10-gradient-inversion/saved_experiments_pres/combined_results.csv'
+FILE_PATH = 'saved_experiments_pres/combined_results.csv'
 
 # Column names based on the data provided
 RECON_SUCCESS = 'recon_majority_success'
@@ -29,47 +29,14 @@ CIFAR10_CLASSES = [
 
 def load_data(file_path):
     """
-    Loads the CSV data or uses synthetic data if the file is not accessible.
+    Loads the CSV data; raises FileNotFoundError if it is missing.
     NOTE: If running this locally, ensure FILE_PATH is correct.
     """
     if os.path.exists(file_path):
         print(f"Loading data from {file_path}...")
         df = pd.read_csv(file_path)
     else:
-        print(f"File not found at {file_path}. Generating synthetic data for visualization.")
-        # --- Synthetic Data Generation ---
-        # Data structure mirrors a sweep of batch sizes with multiple repetitions
-        batch_sizes = [1, 2, 4, 8, 16] 
-        data = []
-        for bs in batch_sizes:
-            for rep in range(10): # 10 repetitions
-                # Simulate success rates
-                ori_rate = 0.85 + np.random.uniform(0, 0.1)
-                recon_rate = 0.55 - (0.01 * bs) - np.random.uniform(0, 0.05)
-                recon_agg_rate = min(1.0, recon_rate + 0.1 * np.random.uniform(0, 1))
-                
-                # Simple example for class-specific data (for heatmap test)
-                class_set = ['bird', 'cat', 'dog', 'truck', 'airplane']
-                class_a = np.random.choice(class_set)
-                class_b = np.random.choice(class_set)
-                majority_class = np.random.randint(0, 2)
-                predicted_a = np.random.choice(CIFAR10_CLASSES)
-                predicted_b = np.random.choice(CIFAR10_CLASSES)
-
-                data.append({
-                    BATCH_SIZE: bs,
-                    ORI_SUCCESS: ori_rate,
-                    RECON_SUCCESS: max(0, recon_rate),
-                    RECON_AGG_SUCCESS: max(0, recon_agg_rate),
-                    MAJORITY_CLASS: majority_class,
-                    CLASS_A: class_a,
-                    CLASS_B: class_b,
-                    PREDICTED_A: predicted_a,
-                    PREDICTED_B: predicted_b,
-                })
-
-        df = pd.DataFrame(data)
-        # ----------------------------------
+        raise FileNotFoundError(f"{file_path} not found. Run the sweep and combine the CSVs first.")
     
     # Clean up success columns
     for col in [RECON_SUCCESS, ORI_SUCCESS, RECON_AGG_SUCCESS]:
